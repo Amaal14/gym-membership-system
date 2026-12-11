@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     // 1 = admin, 2-4 = trainers, 5-44 = members. The password of all accounts is: password
     public function run(): void
     {
-        User::create(['user_id' => 1, 'name' => 'Noura Alharbi', 'email' => 'admin@gym.com', 'password' => 'password', 'role' => 'admin', 'phone' => '0550000001']);
+        User::create(['user_id' => 1, 'name' => 'Amaal Alhubaishi', 'email' => 'admin@gym.com', 'password' => 'password', 'role' => 'admin', 'phone' => '0550000001']);
 
         $trainers = ['Reem Alotaibi', 'Hessa Alzahrani', 'Lama Alshehri'];
         foreach ($trainers as $i => $name) {
