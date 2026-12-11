@@ -33,7 +33,31 @@ class WorkoutPlanController extends Controller
     // POST /api/workout-plans
     public function store(Request $request)
     {
-        $data = $request->validate([
+        $plan = WorkoutPlan::create($this->validatePlan($request));
+
+        return response()->json($plan, 201);
+    }
+
+    // PUT /api/workout-plans/{id}
+    public function update(Request $request, WorkoutPlan $workoutPlan)
+    {
+        $workoutPlan->update($this->validatePlan($request));
+
+        return $workoutPlan;
+    }
+
+    // DELETE /api/workout-plans/{id}
+    public function destroy(WorkoutPlan $workoutPlan)
+    {
+        $workoutPlan->delete();
+
+        return response()->noContent();
+    }
+
+    // the same rules for create and update
+    private function validatePlan(Request $request)
+    {
+        return $request->validate([
             'member_id' => 'required|integer',
             'trainer_id' => 'required|integer',
             'title' => 'required|string|max:100',
@@ -41,9 +65,5 @@ class WorkoutPlanController extends Controller
             'exercises' => 'required|string',
             'start_date' => 'required|date',
         ]);
-
-        $plan = WorkoutPlan::create($data);
-
-        return response()->json($plan, 201);
     }
 }

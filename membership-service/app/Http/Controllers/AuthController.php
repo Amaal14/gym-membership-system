@@ -20,7 +20,7 @@ class AuthController extends Controller
         ]);
 
         if (! Auth::attempt($credentials)) {
-            return back()->withErrors(['email' => 'Wrong email or password'])->onlyInput('email');
+            return back()->withErrors(['email' => __('Wrong email or password')])->onlyInput('email');
         }
 
         $request->session()->regenerate();

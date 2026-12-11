@@ -1,4 +1,5 @@
 @echo off
+rem to run the whole system on ONE laptop (for testing). On demo day each student runs setup.bat inside her own service folder.
 for %%s in (membership-service training-service attendance-service payments-service) do (
     echo ===== %%s =====
     pushd %%s

@@ -45,6 +45,40 @@ class MembershipController extends Controller
 
         Membership::create($data);
 
-        return redirect()->route('memberships.index')->with('success', 'Membership added');
+        return redirect()->route('memberships.index')->with('success', __('Membership added'));
+    }
+
+    public function edit($id)
+    {
+        $membership = Membership::findOrFail($id);
+        $members = User::where('role', 'member')->orderBy('name')->get();
+
+        return view('memberships.edit', compact('membership', 'members'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $membership = Membership::findOrFail($id);
+
+        $data = $request->validate([
+            'user_id' => 'required|exists:users,user_id',
+            'type' => 'required|in:monthly,quarterly,yearly',
+            'start_date' => 'required|date',
+            'status' => 'required|in:active,expired,cancelled',
+        ]);
+
+        // calculate the end date again in case the type or start date changed
+        $data['end_date'] = Carbon::parse($data['start_date'])->addMonths(Membership::$months[$data['type']]);
+
+        $membership->update($data);
+
+        return redirect()->route('memberships.index')->with('success', __('Membership updated'));
+    }
+
+    public function destroy($id)
+    {
+        Membership::findOrFail($id)->delete();
+
+        return redirect()->route('memberships.index')->with('success', __('Membership deleted'));
     }
 }

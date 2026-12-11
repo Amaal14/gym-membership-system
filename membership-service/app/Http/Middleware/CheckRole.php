@@ -11,7 +11,7 @@ class CheckRole
     public function handle(Request $request, Closure $next, ...$roles)
     {
         if (! in_array($request->user()->role, $roles)) {
-            abort(403);
+            abort(403, __('Your role is not allowed to do this.'));
         }
 
         return $next($request);
