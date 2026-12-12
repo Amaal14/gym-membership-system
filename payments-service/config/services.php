@@ -38,9 +38,7 @@ return [
     // shared key between the 4 services
     'key' => env('SERVICE_KEY'),
 
-    // the Membership Service owns the users (on demo day: the IP of its laptop)
-    'membership' => [
-        'url' => env('MEMBERSHIP_SERVICE_URL', 'http://127.0.0.1:8000'),
-    ],
+    // the Membership service (Wareef's laptop): put its IP address in .env
+    'membership' => ['url' => env('MEMBERSHIP_SERVICE_URL', 'http://127.0.0.1:8000')],
 
 ];

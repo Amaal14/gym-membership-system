@@ -4,6 +4,7 @@ for %%s in (membership-service training-service attendance-service payments-serv
     echo ===== %%s =====
     pushd %%s
     call composer install
+    if not exist storage\framework\sessions mkdir storage\framework\sessions
     if not exist .env copy .env.example .env
     php artisan key:generate
     if not exist database\database.sqlite type nul > database\database.sqlite

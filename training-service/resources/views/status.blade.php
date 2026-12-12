@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{-- the page reloads every 5 seconds to show new requests (not while showing the Membership answer) --}}
-    @unless (request()->boolean('lookup'))
+    {{-- the page reloads every 5 seconds to show new requests (not while it shows the Membership answer) --}}
+    @unless ($member)
         <meta http-equiv="refresh" content="5">
     @endunless
     <title>{{ config('app.name') }}</title>
@@ -21,8 +21,11 @@
         .bad { color: #b02a37; font-weight: bold; }
         code { background: #f1f3f5; padding: 1px 4px; border-radius: 3px; }
         .wide { grid-column: 1 / -1; }
-        .button { display: inline-block; background: #0d6efd; color: #fff; padding: 8px 14px; border-radius: 4px; text-decoration: none; }
-        pre { margin: 0; font-size: 12px; white-space: pre-wrap; }
+        form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        input { padding: 6px 8px; border: 1px solid #ced4da; border-radius: 4px; width: 110px; }
+        button { padding: 6px 12px; border: 0; border-radius: 4px; background: #0d6efd; color: #fff; cursor: pointer; }
+        .result { margin-top: 12px; display: grid; gap: 4px; font-size: 14px; }
+        pre { background: #f1f3f5; padding: 8px; border-radius: 4px; max-height: 260px; overflow: auto; margin: 0; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -64,29 +67,24 @@
         </table>
     </section>
     <section class="wide">
-        <h2>Request from this service to the Membership Service (call 4)</h2>
-        <p>This service only saves <code>member_id</code>. To know who the member is, it asks the service that owns the users:
-            <code>GET {{ config('services.membership.url') }}/api/members/{id}</code> with the header <code>X-Service-Key</code>.</p>
-        @if (request()->boolean('lookup'))
-            <table>
-                <thead><tr><th>member_id</th><th>Request</th><th>Status</th><th>Name</th><th>JSON answer</th></tr></thead>
-                <tbody>
-                    @forelse ($lookups as $call)
-                        <tr>
-                            <td>{{ $call['id'] }}</td>
-                            <td><code>GET {{ $call['url'] }}</code></td>
-                            <td class="{{ $call['status'] && $call['status'] < 400 ? 'ok' : 'bad' }}">{{ $call['status'] ?? 'No answer' }}</td>
-                            <td>{{ $call['json']['name'] ?? '-' }}</td>
-                            <td><pre>{{ $call['json'] ? json_encode($call['json'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '-' }}</pre></td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5">No workout plans yet</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-            <p><a href="{{ url('/') }}">Back to the live page</a></p>
-        @else
-            <a class="button" href="{{ url('/?lookup=1') }}">Ask the Membership Service for the members of the last workout plans</a>
+        <h2>Request to the Membership service</h2>
+        <p>This service saves only the member's user_id. The button asks the Membership service for the member's data.</p>
+        <form method="get" action="/">
+            <label for="member_id">Member ID</label>
+            <input type="number" id="member_id" name="member_id" min="1" value="{{ request('member_id') }}" placeholder="all">
+            <button type="submit">Get member from Membership</button>
+        </form>
+        @if ($member)
+            <div class="result">
+                <div><strong>Request:</strong> <code>GET {{ $member['url'] }}</code></div>
+                <div><strong>Header:</strong> <code>X-Service-Key</code></div>
+                <div><strong>Status:</strong>
+                    <span class="{{ $member['status'] && $member['status'] < 400 ? 'ok' : 'bad' }}">{{ $member['status'] ?? 'No answer' }}</span>
+                    &nbsp; <strong>Time:</strong> {{ $member['ms'] }} ms
+                </div>
+                <div><strong>JSON answer:</strong></div>
+                <pre>{{ $member['json'] }}</pre>
+            </div>
         @endif
     </section>
 </main>
