@@ -3,8 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{-- the page reloads every 5 seconds to show new requests --}}
-    <meta http-equiv="refresh" content="5">
+    {{-- the page reloads every 5 seconds to show new requests (not while showing the Membership answer) --}}
+    @unless (request()->boolean('lookup'))
+        <meta http-equiv="refresh" content="5">
+    @endunless
     <title>{{ config('app.name') }}</title>
     <style>
         body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f4f6f9; color: #212529; }
@@ -18,6 +20,9 @@
         .ok { color: #146c2e; font-weight: bold; }
         .bad { color: #b02a37; font-weight: bold; }
         code { background: #f1f3f5; padding: 1px 4px; border-radius: 3px; }
+        .wide { grid-column: 1 / -1; }
+        .button { display: inline-block; background: #0d6efd; color: #fff; padding: 8px 14px; border-radius: 4px; text-decoration: none; }
+        pre { margin: 0; font-size: 12px; white-space: pre-wrap; }
     </style>
 </head>
 <body>
@@ -57,6 +62,32 @@
                 @endforelse
             </tbody>
         </table>
+    </section>
+    <section class="wide">
+        <h2>Request from this service to the Membership Service (call 4)</h2>
+        <p>This service only saves <code>member_id</code>. To know who the member is, it asks the service that owns the users:
+            <code>GET {{ config('services.membership.url') }}/api/members/{id}</code> with the header <code>X-Service-Key</code>.</p>
+        @if (request()->boolean('lookup'))
+            <table>
+                <thead><tr><th>member_id</th><th>Request</th><th>Status</th><th>Name</th><th>JSON answer</th></tr></thead>
+                <tbody>
+                    @forelse ($lookups as $call)
+                        <tr>
+                            <td>{{ $call['id'] }}</td>
+                            <td><code>GET {{ $call['url'] }}</code></td>
+                            <td class="{{ $call['status'] && $call['status'] < 400 ? 'ok' : 'bad' }}">{{ $call['status'] ?? 'No answer' }}</td>
+                            <td>{{ $call['json']['name'] ?? '-' }}</td>
+                            <td><pre>{{ $call['json'] ? json_encode($call['json'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '-' }}</pre></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5">No workout plans yet</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <p><a href="{{ url('/') }}">Back to the live page</a></p>
+        @else
+            <a class="button" href="{{ url('/?lookup=1') }}">Ask the Membership Service for the members of the last workout plans</a>
+        @endif
     </section>
 </main>
 </body>

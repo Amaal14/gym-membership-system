@@ -39,8 +39,15 @@ Open http://127.0.0.1:8000
    PAYMENTS_SERVICE_URL=http://192.168.1.23:8003
    ```
    then run `php artisan config:clear` and start the service again.
-4. Check: `http://<ip>:8001/api/health` must answer `"status":"ok"`, and the **API Monitor** page (admin) shows the 3 services online.
-5. `SERVICE_KEY` must be the same in the 4 `.env` files.
+4. On Bana's, Amal's and Aryam's laptops, edit the `.env` of the service and put the IP of Wareef's laptop:
+   ```
+   MEMBERSHIP_SERVICE_URL=http://192.168.1.20:8000
+   ```
+   then run `php artisan config:clear` and start the service again.
+5. Check: `http://<ip>:8001/api/health` must answer `"status":"ok"`, and the **API Monitor** page (admin) shows the 3 services online.
+6. Call 4 (service to Membership): open the status page of the service (`http://<ip>:8002/`) and press
+   **Ask the Membership Service...**. It sends `GET /api/members/{id}` to Wareef's laptop and shows the JSON answer.
+7. `SERVICE_KEY` must be the same in the 4 `.env` files.
 
 To reset the test data, run `php artisan migrate:fresh --seed` in **all 4** services (the user ids must match).
 
